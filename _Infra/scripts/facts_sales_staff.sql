@@ -35,8 +35,7 @@ begin
 			id bigint not null primary key default nextval('public.seq_fact_sales'),
 			time_id bigint not null,
 			organization_id bigint not null,
-			amount numeric(18, 2) not null,
-			date_add timestamp not null default now()
+			amount numeric(18, 2) not null
 		);
 
 
@@ -45,7 +44,6 @@ begin
 		comment on column fact_sales.time_id is 'Код временной отметки (месяц)';
 		comment on column fact_sales.organization_id is 'Код организации';
 		comment on column fact_sales.amount is 'Выручка (продажи минус возвраты)';
-		comment on column fact_sales.date_add is 'Дата вставки';
 
 		alter table fact_sales add foreign key (time_id) references dim_time (id);
 		alter table fact_sales add foreign key (organization_id) references dim_organizations (id);
@@ -65,8 +63,7 @@ begin
 			id bigint not null primary key default nextval('public.seq_fact_staff'),
 			time_id bigint not null,
 			employee_id bigint not null,
-			salary numeric(18, 2) not null,
-			date_add timestamp not null default now()
+			salary numeric(18, 2) not null
 		);
 
 
@@ -75,7 +72,6 @@ begin
 		comment on column fact_staff.time_id is 'Код временной отметки (месяц)';
 		comment on column fact_staff.employee_id is 'Код сотрудника';
 		comment on column fact_staff.salary is 'Выплаченная зарплата';
-		comment on column fact_staff.date_add is 'Дата вставки';
 
 
 		alter table fact_staff add foreign key (time_id) references dim_time (id);
