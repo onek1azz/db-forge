@@ -27,6 +27,32 @@ begin
 		raise;
 	end;
 
+
+	-- должности
+	begin
+		create sequence seq_dim_jobs;
+		create table dim_jobs
+		(
+			id bigint not null primary key default nextval('public.seq_dim_jobs'),
+			external_id bigint not null,
+			name text not null,
+			date_add timestamp not null default now()
+		);
+
+
+		comment on table dim_jobs is 'Должности';
+		comment on column dim_jobs.id is 'Внутренний код';
+		comment on column dim_jobs.external_id is 'Код в исходной базе';
+		comment on column dim_jobs.name is 'Название';
+		comment on column dim_jobs.date_add is 'Дата добавления';
+
+
+		alter table dim_jobs add constraint uq_dim_jobs_external_id unique (external_id);
+	exception when others then
+		raise notice 'ошибка при создании должностей: %', sqlerrm;
+		raise;
+	end;
+
 	-- факты по продажам, выручка по орг и месяцу
 	begin
 		create sequence seq_fact_sales;
@@ -57,7 +83,7 @@ begin
 	end;
 
 
-	-- факты по персоналу, часы и смены по сотруднику и месяцу
+	-- факты по персоналу, часы и смены по сотруднику, должности и месяцу
 	begin
 		create sequence seq_fact_staff;
 		create table fact_staff
@@ -65,6 +91,7 @@ begin
 			id bigint not null primary key default nextval('public.seq_fact_staff'),
 			time_id bigint not null,
 			employee_id bigint not null,
+			job_id bigint not null,
 			hours numeric(18, 2) not null,
 			shifts_count integer not null
 		);
@@ -74,12 +101,14 @@ begin
 		comment on column fact_staff.id is 'Уникальный код';
 		comment on column fact_staff.time_id is 'Код временной отметки (месяц)';
 		comment on column fact_staff.employee_id is 'Код сотрудника';
+		comment on column fact_staff.job_id is 'Код должности';
 		comment on column fact_staff.hours is 'Отработанные часы за месяц';
 		comment on column fact_staff.shifts_count is 'Количество смен за месяц';
 
 
 		alter table fact_staff add foreign key (time_id) references dim_time (id);
 		alter table fact_staff add foreign key (employee_id) references dim_employees (id);
+		alter table fact_staff add foreign key (job_id) references dim_jobs (id);
 
 	exception when others then
 		raise notice 'ошибка при создании фактов по персоналу: %', sqlerrm;
